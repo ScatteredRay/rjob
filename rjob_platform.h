@@ -1,6 +1,8 @@
 #ifndef _RJOB_PLATFORM_H_
 #define _RJOB_PLATFORM_H_
 
+#include "rjob.h"
+
 #ifdef _MSC_VER
 #define RJOB_THREADLOCAL __declspec(thread)
 #else
