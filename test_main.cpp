@@ -1,6 +1,6 @@
-#define CATCH_CONFIG_MAIN
-#include <catch2/catch.hpp>
+#define DOCTEST_CONFIG_IMPLEMENT
+#include <doctest.h>
 
-TEST_CASE("sanity", "[sanity]") {
+TEST_CASE("sanity") {
     REQUIRE(1 == 1);
 }

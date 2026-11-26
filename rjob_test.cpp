@@ -1,15 +1,11 @@
 #include "rjob.h"
 
-#include <catch2/catch.hpp>
+#include <doctest.h>
 
-TEST_CASE("rjob startup and shutdown", "[rjob]") {
+TEST_CASE("rjob startup and shutdown") {
     char jobmem[rjob::GetRequiredMemory()];
-    SECTION("job system initialization, and deinitialization", "[rjob]") {
-        rjob::Initialize(jobmem);
-        SECTION("job system startup and shutdown", "[rjob]") {
-            rjob::Startup(false);
-            rjob::Shutdown();
-        }
-        rjob::Deinitialize();
-    }
+    rjob::Initialize(jobmem);
+    rjob::Startup(false);
+    rjob::Shutdown();
+    rjob::Deinitialize();
 }
