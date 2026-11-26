@@ -41,13 +41,12 @@ namespace rjob
 
     struct JobSystem
     {
-        RunQueue runQueues[JobPriority::PriorityCount];
+        RunQueue runQueues[(uint32)JobPriority::PriorityCount];
         WaitQueue waitQueue;
 
         Platform::Thread workerThreads[workerThreadCount];
         Platform::Fiber schedulerFibers[workerThreadCount];
         JobFiber fiberPool[maxFibers];
-        
 
         volatile bool running;
         volatile uint32 runningWorkers;

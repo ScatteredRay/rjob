@@ -1,7 +1,11 @@
 #ifndef _RJOB_PLATFORM_H_
 #define _RJOB_PLATFORM_H_
 
+#ifdef _MSC_VER
 #define RJOB_THREADLOCAL __declspec(thread)
+#else
+#define RJOB_THREADLOCAL thread_local
+#endif
 
 namespace rjob
 {
