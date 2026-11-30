@@ -83,13 +83,13 @@ namespace rjob {
 
     static_assert(sizeof(JobSystem) <= rjob::GetRequiredMemory(), "Not enough memory for JobSystem");
 
-    void rjob::Initialize(void* memory) {
+    void Initialize(void* memory) {
         jobSystem = (JobSystem*)memory;
         for(uint32 i = 0; i < maxFibers; i++)
             jobSystem->fiberPool[i].fiber = Platform::CreateFiber(FiberThread, i, jobStackSize);
     }
 
-    void rjob::Deinitialize() {
+    void Deinitialize() {
         while(jobSystem->runningWorkers)
             Platform::Yield();
 
@@ -97,7 +97,7 @@ namespace rjob {
             Platform::DestroyFiber(jobSystem->fiberPool[i].fiber);
     }
 
-    void rjob::Startup(bool consumeCurrentThread) {
+    void Startup(bool consumeCurrentThread) {
         jobSystem->running = true;
         uint32 i = 0;
         if(consumeCurrentThread) {
@@ -114,11 +114,11 @@ namespace rjob {
         }
     }
 
-    void rjob::Shutdown() {
+    void Shutdown() {
         jobSystem->running = false;
     }
 
-    uint32 rjob::GetCurrentThreadIndex() {
+    uint32 GetCurrentThreadIndex() {
         return gCurrentThreadIdx;
     }
 
