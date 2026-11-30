@@ -14,11 +14,7 @@ struct rjob_test : rl::test_suite<rjob_test, 3> {
     }
 
     void thread(unsigned index) {
-        rjob::JobDesc jobs[] = {
-            rjob::JobDesc(
-                [](void*) {
-                }, nullptr)
-        };
+        rjob::JobDesc jobs[] = {rjob::JobDesc([](void*) {}, nullptr)};
         rjob::RunJobs(jobs, 1);
     }
 

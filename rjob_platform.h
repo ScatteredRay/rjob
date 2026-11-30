@@ -11,32 +11,23 @@
 #define RJOB_THREADLOCAL thread_local
 #endif
 
-namespace rjob
-{
-    namespace Platform
-    {
+namespace rjob {
+    namespace Platform {
 
-        template <typename T>
-        struct Atomic {
-        };
+        template<typename T>
+        struct Atomic {};
 
-        template <>
-        struct Atomic<uint32> : rl::atomic<uint32> {
-        };
+        template<>
+        struct Atomic<uint32> : rl::atomic<uint32> {};
 
-        template <>
-        struct Atomic<uint64> : rl::atomic<uint32> {
-        };
+        template<>
+        struct Atomic<uint64> : rl::atomic<uint32> {};
 
         typedef void (*LaunchFn)(uintptr user);
 
-        struct Thread
-        {
-        };
+        struct Thread {};
 
-        struct Fiber
-        {
-        };
+        struct Fiber {};
 
         Thread& LaunchThread(LaunchFn, uintptr user, uint32 stackSize, uint32 coreMask);
         Thread& CurrentThread();
@@ -52,7 +43,7 @@ namespace rjob
 
         uint32 AtomicIncrement32(volatile uint32*);
         uint32 AtomicDecrement32(volatile uint32*);
-    }
-}
+    } // namespace Platform
+} // namespace rjob
 
 #endif //_RJOB_PLATFORM_H_

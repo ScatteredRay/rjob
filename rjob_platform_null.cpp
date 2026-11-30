@@ -21,6 +21,10 @@ namespace rjob::Platform {
     void SwitchToFiber(Fiber&) {}
     void Yield() {}
 
-    uint32 AtomicIncrement32(volatile uint32*) { return 0; }
-    uint32 AtomicDecrement32(volatile uint32*) { return 0; }
-}
+    uint32 AtomicIncrement32(volatile uint32*) {
+        return 0;
+    }
+    uint32 AtomicDecrement32(volatile uint32*) {
+        return 0;
+    }
+} // namespace rjob::Platform

@@ -12,16 +12,15 @@ typedef unsigned long long uint64;
 
 typedef long long uintptr;
 
-namespace rjob
-{
+namespace rjob {
     namespace Platform {
-        template <typename T> class Atomic;
+        template<typename T>
+        class Atomic;
     }
 
     typedef rjob::Platform::Atomic<uint32>* JobCounter;
 
-    enum struct JobPriority
-    {
+    enum struct JobPriority {
         PriorityHigh = 0,
         PriorityNormal,
         PriorityLow,
@@ -30,22 +29,24 @@ namespace rjob
 
     typedef void (*JobEntry)(void* user);
 
-    struct JobDesc
-    {
+    struct JobDesc {
         JobEntry entry;
         void* user;
         JobPriority priority;
 
-        JobDesc(JobEntry _entry, void* _user) : entry(_entry), user(_user), priority(JobPriority::PriorityNormal)
-        {}
+        JobDesc(JobEntry _entry, void* _user)
+            : entry(_entry)
+            , user(_user)
+            , priority(JobPriority::PriorityNormal) {}
 
-        JobDesc(JobEntry _entry, void* _user, JobPriority _priority) : entry(_entry), user(_user), priority(_priority)
-        {}
+        JobDesc(JobEntry _entry, void* _user, JobPriority _priority)
+            : entry(_entry)
+            , user(_user)
+            , priority(_priority) {}
     };
 
-    constexpr uint32 GetRequiredMemory()
-    {
-        //FIXME
+    constexpr uint32 GetRequiredMemory() {
+        // FIXME
         return 2048 * 1000;
     }
 
@@ -74,6 +75,6 @@ namespace rjob
     void WaitForCounter(JobCounter counter, uint32 value = 0);
     void WaitForCounterAndFree(JobCounter counter, uint32 value = 0);
 
-}
+} // namespace rjob
 
 #endif //_RJOB_H_
