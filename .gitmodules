@@ -1,3 +1,6 @@
 [submodule "external/doctest"]
 	path = external/doctest
 	url = https://github.com/doctest/doctest.git
+[submodule "external/relacy"]
+	path = external/relacy
+	url = https://github.com/dvyukov/relacy.git
