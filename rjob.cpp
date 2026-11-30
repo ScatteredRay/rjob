@@ -142,4 +142,7 @@ namespace rjob
     {
         return gCurrentThreadIdx;
     }
+
+    void RunJobs(JobDesc* jobs, uint32 count /* = 1 */, JobCounter finishCounter /* = nullptr */) {
+    }
 }

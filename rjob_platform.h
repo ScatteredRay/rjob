@@ -3,6 +3,8 @@
 
 #include "rjob.h"
 
+#include <relacy/relacy.hpp> // Abstract into platform implementation.
+
 #ifdef _MSC_VER
 #define RJOB_THREADLOCAL __declspec(thread)
 #else
@@ -13,6 +15,18 @@ namespace rjob
 {
     namespace Platform
     {
+
+        template <typename T>
+        struct Atomic {
+        };
+
+        template <>
+        struct Atomic<uint32> : rl::atomic<uint32> {
+        };
+
+        template <>
+        struct Atomic<uint64> : rl::atomic<uint32> {
+        };
 
         typedef void (*LaunchFn)(uintptr user);
 

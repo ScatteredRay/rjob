@@ -14,8 +14,11 @@ typedef long long uintptr;
 
 namespace rjob
 {
+    namespace Platform {
+        template <typename T> class Atomic;
+    }
 
-    typedef volatile uint32* JobCounter;
+    typedef rjob::Platform::Atomic<uint32>* JobCounter;
 
     enum struct JobPriority
     {
@@ -62,6 +65,7 @@ namespace rjob
 
     uint32 GetCurrentThreadIndex();
 
+    void RunJob(JobDesc& job, JobCounter finishCounter = nullptr); // Convience
     void RunJobs(JobDesc* jobs, uint32 count = 1, JobCounter finishCounter = nullptr);
 
     JobCounter AllocCounter();
