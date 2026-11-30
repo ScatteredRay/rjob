@@ -62,6 +62,7 @@ namespace rjob {
     // We do scheduling in it's own fiber so that in theory, jobs will be able to pick their stack size.
 
     void ScheduleWork(uintptr threadIdx) {
+        // TODO: Maybe convert to RVO based scheduler, to simplify re-entry.
         while(jobSystem->running) {
             // Deque Best Job
             Job job;
@@ -122,5 +123,16 @@ namespace rjob {
         return gCurrentThreadIdx;
     }
 
-    void RunJobs(JobDesc* jobs, uint32 count /* = 1 */, JobCounter finishCounter /* = nullptr */) {}
+    void RunJob(JobDesc& job, JobCounter finishCounter /* = nullptr */) {
+        RunJobs(&job, 1, finishCounter);
+    }
+
+    void RunJobs(JobDesc* jobs, uint32 count /* = 1 */, JobCounter finishCounter /* = nullptr */) {
+        // Increment finish counter.
+        // If waiting, Alloc with freelist from WaitQueue
+        // else Choose runQueue (Based on priority and distribution)
+        // Allocate Job on runQueue.
+        // Copy job to currect queue.
+        // Set as ready
+    }
 } // namespace rjob
