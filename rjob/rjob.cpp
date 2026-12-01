@@ -1,5 +1,5 @@
-#include "rjob.h"
-#include "rjob_platform.h"
+#include "rjob/rjob.h"
+#include "rjob/platform.h"
 
 namespace rjob {
     const uint32 workerThreadCount = 8;

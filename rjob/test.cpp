@@ -1,4 +1,4 @@
-#include "rjob.h"
+#include "rjob/rjob.h"
 
 #include <doctest.h>
 

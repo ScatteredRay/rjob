@@ -1,7 +1,7 @@
 #ifndef _RJOB_PLATFORM_H_
 #define _RJOB_PLATFORM_H_
 
-#include "rjob.h"
+#include "rjob/rjob.h"
 
 #include <relacy/relacy.hpp> // Abstract into platform implementation.
 

@@ -1,7 +1,7 @@
 #include <doctest.h>
 #include <relacy/relacy.hpp>
 
-#include "rjob.h"
+#include "rjob/rjob.h"
 
 struct rjob_test : rl::test_suite<rjob_test, 3> {
     char jobmem[rjob::GetRequiredMemory()];
