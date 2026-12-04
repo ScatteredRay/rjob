@@ -1,5 +1,6 @@
 #include "rjob/rjob.h"
 #include "rjob/platform.h"
+#include "rjob/synchronization.h"
 
 namespace rjob {
     const uint32 workerThreadCount = 8;
@@ -123,16 +124,25 @@ namespace rjob {
         return gCurrentThreadIdx;
     }
 
-    void RunJob(JobDesc& job, JobCounter finishCounter /* = nullptr */) {
-        RunJobs(&job, 1, finishCounter);
-    }
-
-    void RunJobs(JobDesc* jobs, uint32 count /* = 1 */, JobCounter finishCounter /* = nullptr */) {
-        // Increment finish counter.
-        // If waiting, Alloc with freelist from WaitQueue
+    // All deps are ready, so enqueue the jobs as ready.
+    void JobReady(JobDesc& job, JobCounter finishCounter) {
         // else Choose runQueue (Based on priority and distribution)
         // Allocate Job on runQueue.
         // Copy job to currect queue.
         // Set as ready
+    }
+
+    void RunJob(JobDesc& job, JobCounter finishCounter /* = nullptr */) {
+        RunJobs(&job, 1, finishCounter);
+    }
+
+    void RunJobs(JobDesc* jobs, uint32 count, JobCounter finishCounter /* = nullptr */) {
+        for(uint32 i = 0; i < count; i++) {
+            // Increment finish counter.
+        }
+        // If waiting, Alloc with freelist from WaitQueue
+        for(uint32 i = 0; i < count; i++) {
+            JobReady(jobs[i], finishCounter);
+        }
     }
 } // namespace rjob

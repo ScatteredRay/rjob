@@ -3,6 +3,8 @@
 
 #include "rjob/rjob.h"
 
+#define RJ_USE_RELACY 1
+
 #include <relacy/relacy.hpp> // Abstract into platform implementation.
 
 #ifdef _MSC_VER
@@ -10,6 +12,14 @@
 #else
 #define RJOB_THREADLOCAL thread_local
 #endif
+
+
+#if RJ_USE_RELACY
+#define Assert(cond, msg) RL_ASSERT((cond) && msg)
+#else
+#define Assert(cond, msg) assert((cond) && msg)
+#endif
+
 
 namespace rjob {
     namespace Platform {
