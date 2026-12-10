@@ -46,8 +46,8 @@ namespace rjob {
     };
 
     constexpr uint32 GetRequiredMemory() {
-        // FIXME
-        return 2048 * 1000;
+        return 409624; // sizeof(JobSystem)
+        //return 2048 * 1000;
     }
 
     // Initial Job system initialization, needs to be called before anything else.

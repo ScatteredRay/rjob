@@ -84,6 +84,9 @@ namespace rjob {
     }
 
     static_assert(sizeof(JobSystem) <= rjob::GetRequiredMemory(), "Not enough memory for JobSystem");
+    // This will trigger on any size change. Might mismatch based on config/platform. Would be nice to update
+    // automatically based on linker output.
+    static_assert(sizeof(JobSystem) == rjob::GetRequiredMemory(), "JobSystem does not match RequiredMemory");
 
     void Initialize(void* memory) {
         jobSystem = (JobSystem*)memory;

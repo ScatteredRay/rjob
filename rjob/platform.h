@@ -31,7 +31,7 @@ namespace rjob {
         struct Atomic<uint32> : rl::atomic<uint32> {};
 
         template<>
-        struct Atomic<uint64> : rl::atomic<uint32> {};
+        struct Atomic<uint64> : rl::atomic<uint64> {};
 
         typedef void (*LaunchFn)(uintptr user);
 
