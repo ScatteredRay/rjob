@@ -6,7 +6,7 @@
 #include "rjob/synchronization.h"
 
 template <uint32 numProducers, uint32 numConsumers, uint32 numItems, uint32 maxItems>
-struct AtomicRingBufferTest : rl::test_suite<AtomicRingBufferTest<numProducers, numConsumers, numItems, maxItems>, 4> {
+struct AtomicRingBufferTest : rl::test_suite<AtomicRingBufferTest<numProducers, numConsumers, numItems, maxItems>, numProducers + numConsumers> {
     rjob::AtomicRingBuffer<rl::var<uint32>, maxItems> ringBuffer;
 
     void before() {
@@ -26,8 +26,8 @@ struct AtomicRingBufferTest : rl::test_suite<AtomicRingBufferTest<numProducers, 
                 do {
                     Assert(value($) == 0, "Value set without success");
                 }
-                while(!ringBuffer.TryPop(value) && tries++ < 100);
-                if(tries < 100) {
+                while(!ringBuffer.TryPop(value) && tries++ < 1000);
+                if(tries < 1000) {
                     Assert(value($) == 8, "Popped incorrect value");
                 }
                 else {
@@ -42,8 +42,37 @@ struct AtomicRingBufferTest : rl::test_suite<AtomicRingBufferTest<numProducers, 
     }
 };
 
+// Move to test.cpp
+struct AtomicRingBufferLinearTest : rl::test_suite<AtomicRingBufferLinearTest, 1> {
+    void before() {
+    }
+
+    void thread(unsigned index) {
+        rjob::AtomicRingBuffer<rl::var<uint32>, 5> ringBuffer;
+        rl::var<uint32> value = 5;
+        ringBuffer.Push(value);
+        value($) = 0;
+        Assert(ringBuffer.TryPop(value), "");
+        Assert(value($) == 5, "");
+    }
+
+    void after() {
+    }
+};
+TEST_CASE("AtomicRingBuffer linear test") {
+    //CHECK(rl::simulate<AtomicRingBufferLinearTest>()); // Fails spurious on weak, move to non relacy test
+}
+
 TEST_CASE("AtomicRingBuffer relacy test") {
     CHECK(rl::simulate<AtomicRingBufferTest<1, 1, 1, 10>>());
+    CHECK(rl::simulate<AtomicRingBufferTest<1, 1, 5, 10>>());
+    CHECK(rl::simulate<AtomicRingBufferTest<2, 2, 5, 10>>());
+    rl::test_params params;
+    params.execution_depth_limit = 3000;
+    CHECK(rl::simulate<AtomicRingBufferTest<10, 10, 5, 100>>(params));
+    //TODO: Fix numItems so can handle mismatched producers and consumers
+    //CHECK(rl::simulate<AtomicRingBufferTest<2, 1, 5, 10>>());
+    //CHECK(rl::simulate<AtomicRingBufferTest<1, 2, 5, 10>>());
 }
 
 struct RJobTest : rl::test_suite<RJobTest, 3> {

@@ -13,23 +13,30 @@ namespace rjob {
         return value & 0xFFFFFFFFULL;
     }
 
-    inline uint32 HighLow64(uint32 high32, uint32 low32) {
+    inline uint64 HighLow64(uint32 high32, uint32 low32) {
         return ((uint64)high32 << 32ULL) | low32;
     }
 
+
+    // Simple Ring Buffer implementation, type T initialization isn't super C++ clean, best for POD data.
     template <typename T, uint32 _maxItems>
     class AtomicRingBuffer {
+        struct BufferItem {
+            // Make atomic enum, 0: uninitialized, 1: ready
+            Platform::Atomic<uint32> status = {0};
+            T item;
+        };
     public:
         static constexpr uint32 maxItems = _maxItems;
     private:
         Platform::Atomic<uint64> getput = {0};
-        T data[maxItems] = {0};
+        BufferItem data[maxItems] = {0};
     public:
-        void Push(T& value) {
+        bool TryPush(T& value) {
             uint64 gp = getput($).load(rl::memory_order_relaxed);
             uint32 np;
 
-            while (true) {
+            while(true) {
                 uint32 g = High32(gp);
                 uint32 p = Low32(gp);
 
@@ -37,18 +44,26 @@ namespace rjob {
 
                 if(np == g) {
                     // queue full, we should probabally raise this somehow so we know that the buffer is too small.
-                    rjob::Platform::Yield();
-                    continue;
+                    return false;
                 }
 
                 uint64 ngp = HighLow64(g, np);
 
-                if(getput($).compare_exchange_weak(gp, ngp, rl::memory_order_acquire, rl::memory_order_relaxed)) {
+                if(getput($).compare_exchange_weak(gp, ngp, rl::memory_order_relaxed)) {
                     break;
                 }
             }
-            //TODO: we need to prevent pops untill after we do this copy.
-            data[np]($) = value($);
+            while(data[np].status($).load(rl::memory_order_acquire) == 1) {
+                //rjob::Platform::Pause();
+            }
+            data[np].item($) = value($);
+            data[np].status($).store(1, rl::memory_order_release);
+            return true;
+        }
+        void Push(T& value) {
+            while(!TryPush(value)) {
+                rjob::Platform::Yield();
+            }
         }
         // Convert to Result<T>
         bool TryPop(T& dest) {
@@ -64,12 +79,17 @@ namespace rjob {
 
             uint32 ng = (g + 1) % maxItems;
 
+            if(data[ng].status($).load(rl::memory_order_acquire) == 0) {
+                // Item not yet initialized
+                return false;
+            }
             //TODO: Valid item?
-            T item = data[ng];
+            T item = data[ng].item;
 
             uint64 ngp = HighLow64(ng, p);
 
-            if(getput($).compare_exchange_weak(gp, ngp, rl::memory_order_release)) {
+            if(getput($).compare_exchange_weak(gp, ngp, rl::memory_order_relaxed)) {
+                data[ng].status($).store(0, rl::memory_order_release);
                 dest($) = item($);
                 return true;
             }
@@ -77,7 +97,8 @@ namespace rjob {
         }
 
         bool IsEmpty() {
-            return true;
+            uint64 gp = getput($).load(rl::memory_order_relaxed);
+            return High32(gp) == Low32(gp);
         }
     };
 }
