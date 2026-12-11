@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+
+PROJ_DIR=$(realpath $(dirname -- "$0"))
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+  "configure")
+    echo "Configuring"
+    mkdir -p $PROJ_DIR/build
+    cmake -GNinja -DCMAKE_BUILD_TYPE=DEBUG -S $PROJ_DIR -B $PROJ_DIR/build
+    ;;
+  "build")
+    echo "Building"
+    ninja -C $PROJ_DIR/build
+    ;;
+  "test")
+    echo "Running Tests"
+    ./build/rjob_test
+    ;;
+  *)
+     printf "Usage:\n\n"
+     printf "\tbd configure\n"
+     printf "\tbd build\n"
+     printf "\tbd test\n"
+    ;;
+  esac
+  shift
+done

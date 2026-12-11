@@ -1,4 +1,1 @@
-Push-Location
-cd build
-ninja
-Pop-Location
+ninja -C ./build

@@ -1,5 +1,2 @@
-Push-Location
 mkdir build -ErrorAction SilentlyContinue
-cd build
-cmake -GNinja ..
-Pop-Location
+cmake -GNinja -DCMAKE_BUILD_TYPE=DEBUG -S . -B build
